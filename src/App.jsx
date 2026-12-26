@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import Navbar from "./Components/Navbar";
 import HomePage from "./Pages/HomePage.jsx";
-import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import PolicyPage from "./Pages/PolicyPage.jsx";
 import ProtectedRoute from "./Pages/ProtectedRoute.jsx";
 import AdminRoute from "./Pages/AdminRoute.jsx";
 import { api } from "../api.js";
@@ -24,7 +25,7 @@ const AddClass = lazy(() => import("./Class/AddClass.jsx"));
 const AddSubject = lazy(() => import("./Subjects/AddSubject.jsx"));
 const DashboardPage = lazy(() => import("./Pages/DashboardPage.jsx"));
 const ContactPage = lazy(() => import("./Pages/ContactPage.jsx"));
-const WELCOME_PREFERENCES_KEY = "qckRecall-welcome-preferences";
+const WELCOME_PREFERENCES_KEY = "Chaptr View-welcome-preferences";
 
 const hasCompletedWelcome = () => {
   try {
@@ -35,7 +36,8 @@ const hasCompletedWelcome = () => {
 };
 
 function App() {
-  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isPolicyPath = ["/privacy-policy", "/delete-account", "/terms-of-service"].includes(pathname.replace(/\/+$/, ""));
   const [userRoles, setUserRoles] = useState("");
   const [currentView, setCurrentView] = useState("home");
   const [selectedSubject, setSelectedSubject] = useState(null);
@@ -127,7 +129,7 @@ function App() {
   return (
     <div className="min-h-screen w-full bg-white">
       <Navbar onHomeClick={handleBackToHome} />
-      {showWelcome && (
+      {showWelcome && !isPolicyPath && pathname !== "/contact" && (
         <WelcomeModal
           isPreparing={isCheckingAuth}
           classes={welcomeClasses}
@@ -136,10 +138,7 @@ function App() {
           favoriteSubjectIds={favoriteSubjectIds}
           onClassChange={handleWelcomeClassChange}
           onFavoriteSubjectToggle={handleFavoriteSubjectToggle}
-          onCancel={() => {
-            setShowWelcome(false);
-            navigate("/auth");
-          }}
+          onCancel={handleWelcomeContinue}
           onClose={handleWelcomeContinue}
         />
       )}
@@ -160,6 +159,9 @@ function App() {
           }
         />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/privacy-policy" element={<PolicyPage kind="privacy" />} />
+        <Route path="/delete-account" element={<PolicyPage kind="deletion" />} />
+        <Route path="/terms-of-service" element={<PolicyPage kind="terms" />} />
         <Route
           path="/"
           element={<HomePage onSubjectClick={handleSubjectClick} />}

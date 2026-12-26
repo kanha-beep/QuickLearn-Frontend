@@ -27,7 +27,7 @@ export default function WelcomeModal({
     >
       <div className="w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl">
         <h1 id="welcome-title" className="text-2xl font-bold text-slate-900">
-          Welcome to qckRecall
+          Welcome to ChaptrView
         </h1>
         <p className="mt-2 text-sm text-slate-600">
           Get ready to learn faster.

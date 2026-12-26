@@ -9,11 +9,11 @@ export default function SectionsSummary({ sectionsList, sectionContent }) {
           {hasSafeRenderableContent(sectionContent) ? (
             <SafeRichContent content={sectionContent} className="mt-3 text-sm text-slate-700" />
           ) : (
-            <p className="mt-3 text-sm text-slate-500">Coming soon</p>
+            <p className="mt-3 text-sm text-slate-500"></p>
           )}
         </div>
       ) : (
-        <p className="mt-3 text-sm text-slate-500">Coming soon</p>
+        <p className="mt-3 text-sm text-slate-500"></p>
       )}
     </div>
   );

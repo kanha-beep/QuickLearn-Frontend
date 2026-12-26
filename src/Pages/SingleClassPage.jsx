@@ -21,9 +21,10 @@ export default function SingleClassPage() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: -200 }}
+      initial={{ opacity: 0, x: -24 }}
       whileInView={{ opacity: 1, x: 0 }}
-      transition={{ duration: 1.5, delay: 0.5, ease: "easeInOut" }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], type: "tween" }}
     >
       <div className="mx-auto w-full max-w-7xl px-3 py-3 sm:px-5 sm:py-5">
         <section className="rounded-3xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-emerald-50 p-4 shadow-sm sm:p-6">
@@ -35,7 +36,7 @@ export default function SingleClassPage() {
           </div>
         </section>
 
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {filterSubjects.map((subject) => (
             <div key={subject?._id} className="min-w-0">
               <SubjectHomeCard

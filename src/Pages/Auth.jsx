@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import GoogleSignIn from "../Components/GoogleSignIn.jsx";
+import Captcha, { captchaRequired } from "../Components/Captcha.jsx";
 import { api } from "../../api.js";
 import { WrapAsync } from "../Utils/WrapAsync.js";
 import { storeAuthSession } from "../auth.js";
@@ -25,6 +26,8 @@ export default function Auth({
   const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   const handleGoogleAuth = async (credential) => {
     if (isSubmitting) return;
@@ -55,6 +58,7 @@ export default function Auth({
         throw new Error("Passwords do not match");
       }
       const loginPayload = {
+          captchaToken,
           email: formData.email.trim(),
           password: formData.password,
           confirmPassword: formData.confirmPassword,
@@ -95,6 +99,11 @@ export default function Auth({
   const submitAuth = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
+    if (captchaRequired && !captchaToken) {
+      setMsg("Complete the CAPTCHA verification");
+      setMsgType("danger");
+      return;
+    }
     setIsSubmitting(true);
     if (
   formData.password.length < 6
@@ -117,6 +126,8 @@ export default function Auth({
       setMsgType("danger");
     } finally {
       setIsSubmitting(false);
+      setCaptchaToken("");
+      setCaptchaReset(value => value + 1);
     }
   };
 
@@ -130,7 +141,7 @@ export default function Auth({
                 <div className="mb-4 text-center">
                   <i className="fas fa-plane mb-3 text-5xl text-blue-600"></i>
                   <h2 className="mb-2 text-3xl font-bold text-slate-900">
-                    qckRecall
+                    ChaptrView
                   </h2>
                   {/* <p className="text-slate-500">
                     {role === "owner" ? "Owner Portal" : "User Portal"}
@@ -159,7 +170,7 @@ export default function Auth({
                   </div>
                 )}
 
-                <div className="mb-4 flex flex-col gap-1 rounded-2xl bg-slate-100 p-1 sm:flex-row">
+                <div className="mb-4 flex gap-1 rounded-2xl bg-slate-100 p-1 sm:flex-row">
                   <button
                     type="button"
                     className={`btn flex-fill ${
@@ -248,6 +259,7 @@ export default function Auth({
                     </>
                   )}
 
+                  <Captcha action={isLogin ? "login" : "register"} onToken={setCaptchaToken} resetKey={captchaReset} />
                   <button
                     type="submit"
                     disabled={isSubmitting}

@@ -58,15 +58,13 @@ export default function HomePage() {
         </div>
       )}
       <motion.div
-        initial={{ opacity: 0, x: 200 }}
+        initial={{ opacity: 0, x: 24 }}
         whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true }}
         transition={{
-          duration: 0.8,
-          delay: 0.3,
-          ease: "easeInOut",
-          type: "spring",
-          stiffness: 120,
-          damping: 18,
+          duration: 0.45,
+          ease: [0.22, 1, 0.36, 1],
+          type: "tween",
         }}
       >
         <div className="mx-auto w-full max-w-7xl p-3 sm:px-4 h-[44rem]">
@@ -83,7 +81,7 @@ export default function HomePage() {
           {loading ? (
             <ClassGridSkeleton />
           ) : (
-            <motion.div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6" initial={{opacity:0, y:25}} whileInView={{opacity:1, y:0}}>
+            <motion.div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6" initial={{opacity:0, y:12}} whileInView={{opacity:1, y:0}} viewport={{once:true}} transition={{duration:0.45, ease:[0.22, 1, 0.36, 1], type:"tween"}}>
               {filteredClasses.map((cl, index) => (
                 <div key={cl._id} className="min-w-0">
                   <ClassHomeCard subject={cl} navigate={navigate} index={index} />

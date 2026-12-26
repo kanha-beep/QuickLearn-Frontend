@@ -1,5 +1,17 @@
-import { GraduationCap } from "lucide-react";
-import { FaPhoneAlt } from "react-icons/fa";
+import { useEffect, useState } from "react";
+import gsap from "gsap";
+import { motion } from "motion/react";
+import {
+  ClipboardCheck,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Newspaper,
+  PenLine,
+  Search,
+  X,
+} from "lucide-react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../api.js";
 import {
@@ -9,23 +21,26 @@ import {
   getStoredUser,
 } from "../auth.js";
 
-export default function Navbar() {
+const blogUrl = "https://blogs-frontend-omega.vercel.app/";
+const newsUrl = "https://thenewspoll.com/";
+
+export default function Navbar({ onHomeClick }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const blogUrl = "https://blogs-frontend-omega.vercel.app/";
-  const newsUrl = "https://thenewspoll.com/";
-  const token = getStoredToken();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState(
+    () => searchParams.get("q") || "",
+  );
   const roles = getStoredRole();
-  const user = getStoredUser();
-  const isLoggedIn = Boolean(token || user || roles);
+  const isLoggedIn = Boolean(getStoredToken() || getStoredUser() || roles);
   const isAdmin = roles === "admin";
   const pathname = location.pathname;
   const pathParts = pathname.split("/").filter(Boolean);
   const isHomePage = pathname === "/";
   const isSingleClassPage =
     pathParts.length === 1 &&
-    !["auth", "dashboard", "add-class"].includes(pathParts[0]);
+    !["auth", "dashboard", "add-class", "contact", "privacy-policy", "delete-account", "terms-of-service"].includes(pathParts[0]);
   const isSubjectPage =
     pathname.includes("/chapters") &&
     !pathname.includes("/add-chapters") &&
@@ -38,112 +53,213 @@ export default function Navbar() {
       ? "Search subjects"
       : isSubjectPage
         ? "Search chapters"
-        : "";
-  const searchValue = searchParams.get("q") || "";
+        : "Search classes";
 
-  const handleSearchChange = (value) => {
-    const nextParams = new URLSearchParams(searchParams);
-    if (value.trim()) {
-      nextParams.set("q", value);
-    } else {
-      nextParams.delete("q");
-    }
-    setSearchParams(nextParams);
+  useEffect(() => {
+    setSearchValue(new URLSearchParams(location.search).get("q") || "");
+  }, [location.search]);
+
+  const closeMenu = () => setIsMenuOpen(false);
+  const goHome = () => {
+    onHomeClick?.();
+    navigate("/");
+    closeMenu();
   };
+  const handleSearchChange = (value) => {
+    setSearchValue(value);
+    const nextParams = new URLSearchParams(location.search);
+    if (value.trim()) nextParams.set("q", value);
+    else nextParams.delete("q");
+    setSearchParams(nextParams, { replace: true });
+  };
+  const openExternal = (url) => {
+    window.open(url, "_blank", "noopener,noreferrer");
+    closeMenu();
+  };
+  const logout = async () => {
+    try {
+      await api.post("/api/auth/logout");
+    } catch (error) {
+      console.error("Logout request failed:", error?.response?.data || error);
+    } finally {
+      clearAuthSession();
+      navigate("/auth");
+      closeMenu();
+    }
+  };
+  const navItems = [
+    { label: "News", icon: Newspaper, onClick: () => openExternal(newsUrl) },
+    { label: "Blogs", icon: PenLine, onClick: () => openExternal(blogUrl) },
+    // { label: "Test", icon: ClipboardCheck, disabled: true },
+  ];
 
+  const SearchInput = () => (
+    <label className="relative block">
+      <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
+      <input
+        type="search"
+        value={searchEnabled ? searchValue : ""}
+        onChange={(event) => handleSearchChange(event.target.value)}
+        placeholder={searchPlaceholder}
+        disabled={!searchEnabled}
+        className="w-full rounded-full border border-slate-300 bg-white py-3 pl-12 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#199cf3] focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50"
+      />
+    </label>
+  );
+  // useEffect(() => {
+  //   gsap.fromTo(".login", {
+  //     scale: 1,
+  //   },{
+  //     scale:1.5,
+  //     duration:5
+  //   });
+  // }, []);
   return (
-    <nav className="sticky top-0 z-40 border-b border-slate-200 bg-gray-800 backdrop-blur">
-      <div className="mx-auto flex w-full items-center flex-col gap-3 px-4 py-3 sm:px-6 md:flex-row md:items-center md:justify-between ">
-        <div className="flex justify-between lg:w-[30%] md:w-[60%] w-[23rem]">
-          <button
-            onClick={() => navigate("/")}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 text-black bg-white p-2 text-sm font-semibold shadow-sm transition hover:border-blue-500 hover:text-blue-600"
-          >
-            <GraduationCap className="h-5 w-5" />
-            <span>qckRecall</span>
-          </button>
-          {/* <span className="mt-1 text-xs font-medium text-white">
-            Your Learning Companion
-          </span> */}
-          <button
-            className="inline-flex items-center gap-2 rounded-lg border border-cyan-200 px-3 py-2 text-sm font-medium text-cyan-700 transition bg-gray-50 hover:bg-blue-100 sm:px-4"
-            onClick={() => navigate("/contact")}
-          >
-            <FaPhoneAlt className="h-4 w-4" />
-          </button>
-          {isLoggedIn ? (
-            <>
-              <button
-                className="rounded-lg border border-sky-200 bg-slate-100 p-1 text-sm font-medium text-sky-700 transition hover:bg-slate-300 sm:px-4"
-                onClick={() =>
-                  window.open(blogUrl, "_blank", "noopener,noreferrer")
-                }
-              >
-                Blog
-              </button>
-              <button
-                className="rounded-lg border border-violet-200 bg-slate-100 p-1 text-sm font-medium text-violet-700 transition hover:bg-slate-300 sm:px-4"
-                onClick={() =>
-                  window.open(newsUrl, "_blank", "noopener,noreferrer")
-                }
-              >
-                News
-              </button>
-              <button
-                className="rounded-lg border border-rose-200 p-1 bg-slate-100 text-sm font-medium text-rose-700 transition hover:bg-slate-300 sm:px-4"
-                onClick={async () => {
-                  try {
-                    await api.post("/api/auth/logout");
-                  } catch (error) {
-                    console.error(
-                      "Logout request failed:",
-                      error?.response?.data || error,
-                    );
-                  } finally {
-                    clearAuthSession();
-                  }
+    <nav className="sticky top-0 z-40 backdrop-blur md:border-[#0b2a63] md:bg-white/95 md:shadow-sm w-full">
+      <div className="flex min-h-[4.8rem] items-center gap-3 rounded-[0.95rem] border border-white/80 bg-white/80 px-3 sm:px-3 md:bg-transparent lg:px-10">
+        <button
+          type="button"
+          onClick={goHome}
+          className="inline-flex shrink-0 items-center text-[#0b2a63] transition hover:opacity-80"
+          aria-label="Go to ChaptrView home"
+        >
+          {/* <GraduationCap className="h-7 w-7 fill-current sm:h-8 sm:w-8 md:h-9 md:w-9" strokeWidth={1.8} /> */}
+          <span className="text-xl font-semibold tracking-tight sm:text-2xl md:text-3xl">
+            ChaptrView
+          </span>
+        </button>
 
-                  navigate("/auth");
-                }}
-              >
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                className="rounded-lg border border-blue-200 px-3 py-2 text-sm font-medium text-blue-700 transition bg-gray-50 hover:bg-blue-100 sm:px-4"
-                onClick={() => navigate("/auth")}
-              >
-                Login
-              </button>
-            </>
-          )}
+        {/* <button
+          type="button"
+          onClick={goHome}
+          className={`hidden rounded-full px-5 py-2.5 text-sm font-semibold transition md:inline-flex ${isHomePage ? "bg-gradient-to-r from-[#199cf3] to-[#0767e8] text-white shadow-sm" : "text-[#0b2a63] hover:bg-slate-100"}`}
+        >
+          Home
+        </button> */}
+
+        <div className="hidden min-w-0 max-w-xl flex-1 md:block">
+          <SearchInput />
         </div>
-        <div className="flex justify-center">
-          <div className="flex items-center justify-start gap-2 md:w-auto md:flex-none md:justify-end w-[92%]">
+
+        <div className="ml-auto hidden items-center divide-x md:flex">
+          {navItems.map(({ label, icon: Icon, onClick, disabled }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={onClick}
+              disabled={disabled}
+              title={disabled ? "Coming soon" : label}
+              className="inline-flex items-center gap-2 px-4 text-sm py-[1.65rem] font-semibold text-[#102b5c] hover:border-b-blue-400 border-b-2 border-transparent transition hover:text-[#0b78ed]"
+            >
+              <Icon className="h-5 w-5" strokeWidth={2} />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {isLoggedIn && isAdmin && (
+          <button
+            type="button"
+            onClick={() => navigate("/dashboard")}
+            className="hidden items-center gap-2 rounded-full border border-blue-200 px-4 py-2 text-sm font-semibold text-[#0b2a63] transition hover:bg-blue-50 xl:inline-flex"
+          >
+            <LayoutDashboard className="h-4 w-4" />
+            Dashboard
+          </button>
+        )}
+        {isLoggedIn ? (
+          <button
+            type="button"
+            onClick={logout}
+            className="hidden items-center gap-2 rounded-full bg-[#0b2a63] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#071e48] md:inline-flex"
+          >
+            <LogOut className="h-4 w-4" />
+            Logout
+          </button>
+        ) : (
+          <motion.div
+            whileHover={{
+              scale: 1.05,
+            }}
+            transition={{ duration: 0.1, ease: "easeInOut" }}
+          >
+            <button
+              type="button"
+              onClick={() => navigate("/auth")}
+              className="hidden rounded-full bg-blue-500 text-white px-6 py-2.5 text-sm font-semibold login transition hover:bg-white hover:text-blue-500 md:inline-flex"
+            >
+              Login
+            </button>
+          </motion.div>
+        )}
+        <div className="min-w-0 flex-1 md:hidden">
+          <SearchInput />
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsMenuOpen((open) => !open)}
+          className="inline-flex rounded-2xl bg-gradient-to-br from-[#219dff] to-[#0869eb] p-3 text-white shadow-md transition hover:brightness-105 md:hidden"
+          aria-label={
+            isMenuOpen ? "Close navigation menu" : "Open navigation menu"
+          }
+          aria-expanded={isMenuOpen}
+        >
+          {isMenuOpen ? (
+            <X className="h-6 w-6" />
+          ) : (
+            <Menu className="h-6 w-6" />
+          )}
+        </button>
+      </div>
+
+      {isMenuOpen && (
+        <div className="mx-3 mb-3 rounded-[2rem] bg-white/75 px-2.5 backdrop-blur md:hidden">
+          <div className="">
+            {/* <button type="button" onClick={goHome} className="flex w-full items-center rounded-2xl bg-white/75 px-4 py-3 text-left text-sm font-semibold text-[#102b5c]">Home</button> */}
+            {navItems.map(({ label, icon: Icon, onClick, disabled }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={onClick}
+                disabled={disabled}
+                className="flex w-full items-center gap-3 border-y-[0.1rem] bg-white/75 py-3 text-left text-sm font-semibold text-[#102b5c] transition hover:bg-blue-500 hover:text-[#0875ef]"
+              >
+                <Icon className="h-5 w-5" />
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className=" border-t border-slate-200/70 pt-2">
             {isLoggedIn && isAdmin && (
               <button
-                className="rounded-lg border border-emerald-200 px-3 py-2 text-sm font-medium text-emerald-700 transition bg-gray-50 hover:bg-blue-100 sm:px-4"
-                onClick={() => navigate("/dashboard")}
+                type="button"
+                onClick={() => {
+                  navigate("/dashboard");
+                  closeMenu();
+                }}
+                className="mb-2 flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-[#102b5c]"
               >
+                <LayoutDashboard className="h-5 w-5" />
                 Dashboard
               </button>
             )}
-            {searchEnabled && (
-              <div className="w-[18rem] md:w-[10rem] md:flex-none sm:w-[18rem]">
-                <input
-                  type="text"
-                  value={searchValue}
-                  onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder={searchPlaceholder}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-cyan-300 focus:ring-4 focus:ring-cyan-100"
-                />
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={
+                isLoggedIn
+                  ? logout
+                  : () => {
+                      navigate("/auth");
+                      closeMenu();
+                    }
+              }
+              className="w-full rounded-2xl border-2 border-[#1486ff] bg-white px-4 py-3 text-sm font-semibold text-[#0875ef] hover:bg-blue-500 hover:text-white"
+            >
+              {isLoggedIn ? "Logout" : "Login"}
+            </button>
           </div>
         </div>
-      </div>
+      )}
     </nav>
   );
 }

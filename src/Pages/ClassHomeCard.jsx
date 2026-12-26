@@ -23,7 +23,7 @@ export default function ClassHomeCard({ subject, navigate, index = 0 }) {
         
         </div>
 
-        <p className="mb-4 truncate text-xs text-slate-500">ID: {subject?._id}</p>
+          {/* <p className="mb-4 truncate text-xs text-slate-500">ID: {subject?._id}</p> */}
 
         <div>
           <button
@@ -32,7 +32,7 @@ export default function ClassHomeCard({ subject, navigate, index = 0 }) {
             onFocus={() => prefetchSubjects(subject?._id)}
             onClick={() => navigate(`/${subject._id}`, { state: subject?._id })}
           >
-            Open Subjects
+            Open
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

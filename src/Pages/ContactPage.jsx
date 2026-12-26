@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { api } from "../../api.js";
 import { getStoredUser } from "../auth.js";
+import { PolicyLinks } from "./PolicyPage.jsx";
+import Captcha, { captchaRequired } from "../Components/Captcha.jsx";
 
 const defaultForm = {
   name: "",
@@ -17,6 +19,8 @@ export default function ContactPage() {
     email: storedUser?.email || "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
 
   const handleChange = (event) => {
@@ -27,12 +31,17 @@ export default function ContactPage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (isSubmitting) return;
+    if (captchaRequired && !captchaToken) {
+      setFeedback({ type: "danger", message: "Complete the CAPTCHA verification" });
+      return;
+    }
 
     setIsSubmitting(true);
     setFeedback({ type: "", message: "" });
 
     try {
       const response = await api.post("/api/contact/complaints", {
+        captchaToken,
         name: formData.name.trim(),
         email: formData.email.trim(),
         subject: formData.subject.trim(),
@@ -57,6 +66,8 @@ export default function ContactPage() {
       });
     } finally {
       setIsSubmitting(false);
+      setCaptchaToken("");
+      setCaptchaReset(value => value + 1);
     }
   };
 
@@ -150,6 +161,7 @@ export default function ContactPage() {
             />
           </div>
 
+          <Captcha action="contact" onToken={setCaptchaToken} resetKey={captchaReset} />
           <button
             type="submit"
             disabled={isSubmitting}
@@ -158,6 +170,7 @@ export default function ContactPage() {
             {isSubmitting ? "Send..." : "Send Complaint"}
           </button>
         </form>
+        <PolicyLinks />
       </div>
     </div>
   );

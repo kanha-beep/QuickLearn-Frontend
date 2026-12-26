@@ -60,11 +60,11 @@ export default function SubjectPage() {
   const [searchParams] = useSearchParams();
   // Stores the ID of the chapter currently selected by the user.
   const [activeChapterId, setActiveChapterId] = useState("");
-    // Stores the ID of the section currently selected by the user.
+  // Stores the ID of the section currently selected by the user.
   const [activeSectionId, setActiveSectionId] = useState("");
-    // Stores the ID of the subsection currently selected by the user.
+  // Stores the ID of the subsection currently selected by the user.
   const [activeSubsectionId, setActiveSubsectionId] = useState("");
-    // Stores the ID of the subsection currently open in the editor.
+  // Stores the ID of the subsection currently open in the editor.
   const [editingSubsectionId, setEditingSubsectionId] = useState("");
   // Stores the chapter list so it can be updated locally after changes.
   const [editableChapters, setEditableChapters] = useState([]);
@@ -256,23 +256,27 @@ export default function SubjectPage() {
   const handleSaveSubsection = async () => {
     if (!selectedSectionObject || !editingSubsectionId) return;
 
-    const updatedSubsections = allSectionSubsections.map((subsection, index) => {
-      const subsectionKey = buildSubsectionKey(
-        selectedSectionObject._id,
-        subsection,
-        index,
-      );
-      if (subsectionKey !== editingSubsectionId) {
-        return subsection;
-      }
+    const updatedSubsections = allSectionSubsections.map(
+      (subsection, index) => {
+        const subsectionKey = buildSubsectionKey(
+          selectedSectionObject._id,
+          subsection,
+          index,
+        );
+        if (subsectionKey !== editingSubsectionId) {
+          return subsection;
+        }
 
-      return {
-        ...subsection,
-        subsection_name: subsectionDraft.subsection_name.trim(),
-        subsection_content: toContentArray(subsectionDraft.subsection_content),
-        order: subsectionDraft.order,
-      };
-    });
+        return {
+          ...subsection,
+          subsection_name: subsectionDraft.subsection_name.trim(),
+          subsection_content: toContentArray(
+            subsectionDraft.subsection_content,
+          ),
+          order: subsectionDraft.order,
+        };
+      },
+    );
 
     const saved = await saveSubsectionsForSection(updatedSubsections);
     if (saved) {
@@ -319,10 +323,12 @@ export default function SubjectPage() {
         damping: 15,
       }}
     >
-      <div className="mx-auto h-[43rem] w-full max-w-[95%] pt-1 lg:mt-[2rem]  text-slate-900">
+      <div className="mx-auto min-h-[43rem] w-full max-w-[95%] lg:mt-[2rem] pb-6 text-slate-900">
         {/* chapters list */}
-        <section className={`grid grid-cols-4 items-start gap-2 ${layoutClass} h-[90%]`}>
-          <div className="h-[20rem] sm:h-[20rem] md:h-full rounded-2xl border border-slate-200 px-2 py-3 shadow-sm sm:col-span-1 col-span-2 bg-white/80 overflow-auto subject-scrollbar">
+        <section
+          className={`grid grid-cols-4 items-start gap-2 ${layoutClass} h-auto md:h-[90%]`}
+        >
+          <div className="h-[20rem] sm:h-[20rem] md:h-full lg:min-h-[40rem] lg:max-h-[40rem] rounded-2xl mt-1 border border-slate-200 px-2 pl-3 pr-3 pb-3 pt-[0.5rem] shadow-sm sm:col-span-1 col-span-2 bg-white/80 overflow-auto subject-scrollbar">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <div className="text-sm font-semibold text-slate-700">
                 Chapters
@@ -361,11 +367,11 @@ export default function SubjectPage() {
                           setEditingSubsectionId("");
                           return;
                         }
-                        setAllSections([])
+                        setAllSections([]);
                         setActiveChapterId(chapter._id);
                         setActiveSectionId("");
                         setActiveSubsectionId("");
-                        setEditingSubsectionId("")
+                        setEditingSubsectionId("");
                       }}
                       className="w-full break-words text-left text-base font-semibold text-slate-800"
                     >
@@ -403,94 +409,93 @@ export default function SubjectPage() {
             </div>
           </div>
           {/* sections list actual div*/}
-          <div className="h-[20rem] sm:h-[20rem] md:h-full rounded-2xl border border-slate-200  px-2 py-3 sm:col-span-1 bg-white/80 col-span-2 shadow-sm overflow-auto subject-scrollbar">
+          <div className="h-[20rem] sm:h-[20rem] md:h-full rounded-2xl mt-1 border border-slate-200  lg:min-h-[40rem] lg:max-h-[40rem]  px-2 pl-3 pr-3 pb-3 pt-[0.5rem]  sm:col-span-1 bg-white/80 col-span-2 shadow-sm overflow-auto subject-scrollbar">
             <div className="mb-3 text-sm font-semibold text-slate-700">
               Sections
             </div>
             <motion.div
-            key={`${activeChapterId}-${allSections.length}`}
-            initial={{opacity:0, y:50}}
-            animate={{opacity:1, y:0}}
-            transition={{duration:0.2, delay:0.1, ease:"easeInOut"}}
+              key={`${activeChapterId}-${allSections.length}`}
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2, delay: 0.1, ease: "easeInOut" }}
             >
-
-            
-            <div className="space-y-2 overflow-y-auto pr-1 lg:pr-0">
-              {allSections.map((section) => {
-                const isActive = activeSectionId === section._id;
-                return (
-                  <div
-                    onClick={() => {
-                      if (activeSectionId === section._id) {
-                        setActiveSectionId("");
+              <div className="space-y-2 overflow-y-auto pr-1 lg:pr-0">
+                {allSections.map((section) => {
+                  const isActive = activeSectionId === section._id;
+                  return (
+                    <div
+                      onClick={() => {
+                        if (activeSectionId === section._id) {
+                          setActiveSectionId("");
+                          setActiveSubsectionId("");
+                          setEditingSubsectionId("");
+                          return;
+                        }
+                        setActiveSectionId(section._id);
                         setActiveSubsectionId("");
-                        setEditingSubsectionId("")
-                        return;
-                      }
-                      setActiveSectionId(section._id);
-                      setActiveSubsectionId("");
-                      setEditingSubsectionId("")
-                    }}
-                    key={section._id}
-                    className={`rounded-xl border p-2 transition-color ${
-                      isActive
-                        ? "border-cyan-300 bg-cyan-50"
-                        : "border-slate-200 hover:border-blue-500 hover:bg-blue-400/40"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      // onClick={() => {
-                      //   if (activeSectionId === section._id) {
-                      //     setActiveSectionId("");
-                      //     setActiveSubsectionId("");
-                      //     return;
-                      //   }
-
-                      //   setActiveSectionId(section._id);
-                      //   setActiveSubsectionId("");
-                      // }}
-                      className={`block h-full w-full rounded-lg break-words px-1 text-left text-base font-semibold transition-colors ${
+                        setEditingSubsectionId("");
+                      }}
+                      key={section._id}
+                      className={`rounded-xl border p-2 transition-color ${
                         isActive
-                          ? "text-slate-800"
-                          : "bg-transparent text-slate-800"
+                          ? "border-cyan-300 bg-cyan-50"
+                          : "border-slate-200 hover:border-blue-500 hover:bg-blue-400/40"
                       }`}
                     >
-                      <span
-                        className={`inline-flex w-4 shrink-0 text-xs ${
-                          isActive ? "text-slate-500" : "text-slate-500"
+                      <button
+                        type="button"
+                        // onClick={() => {
+                        //   if (activeSectionId === section._id) {
+                        //     setActiveSectionId("");
+                        //     setActiveSubsectionId("");
+                        //     return;
+                        //   }
+
+                        //   setActiveSectionId(section._id);
+                        //   setActiveSubsectionId("");
+                        // }}
+                        className={`block h-full w-full rounded-lg break-words px-1 text-left text-base font-semibold transition-colors ${
+                          isActive
+                            ? "text-slate-800"
+                            : "bg-transparent text-slate-800"
                         }`}
                       >
-                        {section.order}<span>.</span>
-                      </span>
-                      {section.section_name}
-                    </button>
+                        <span
+                          className={`inline-flex w-4 shrink-0 text-xs ${
+                            isActive ? "text-slate-500" : "text-slate-500"
+                          }`}
+                        >
+                          {section.order}
+                          <span>.</span>
+                        </span>
+                        {section.section_name}
+                      </button>
 
-                    {isAdmin && isActive && (
-                      <div className={actionRowClass}>
-                        <EditSectionButton
-                          navigate={navigate}
-                          section={section}
-                          subjectId={subjectId}
-                          classId={classId}
-                        />
-                        <DeleteSectionButton
-                          handleDeleteSection={handleDeleteSection}
-                          section={section}
-                        />
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                      {isAdmin && isActive && (
+                        <div className={actionRowClass}>
+                          <EditSectionButton
+                            navigate={navigate}
+                            section={section}
+                            subjectId={subjectId}
+                            classId={classId}
+                          />
+                          <DeleteSectionButton
+                            handleDeleteSection={handleDeleteSection}
+                            section={section}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </motion.div>
           </div>
 
           {selectedSectionObject && allSectionSubsections.length > 0 ? (
             <>
-            {/* actual div subsections */}
-              <div className="rounded-2xl border border-slate-200 bg-white/80 px-2 py-3 sm:col-span-1 col-span-2 shadow-sm h-full overflow-auto subject-scrollbar">
+              {/* actual div subsections */}
+              <div className="rounded-2xl border border-slate-200 bg-white/80  lg:min-h-[40rem] lg:max-h-[40rem] min-h-[20rem] max-h-[20rem] px-2 pl-3 pr-3 pb-3 pt-[0.5rem]  sm:col-span-1 col-span-2 shadow-sm h-full overflow-auto subject-scrollbar">
                 <div className="mb-3 text-sm font-semibold text-slate-700">
                   Subsections
                 </div>
@@ -559,7 +564,7 @@ export default function SubjectPage() {
                 </div>
               </div>
               {/* got the expalantion actual div box */}
-              <div className="h-full rounded-2xl border border-slate-200 p-3 shadow-sm sm:col-span-1 col-span-2 overflow-auto subject-scrollbar">
+              <div className="h-[10rem] rounded-2xl border border-slate-200 px-2 pl-3 pr-3 pb-3 pt-[0.5rem]  lg:min-h-[40rem] lg:max-h-[40rem] min-h-[20rem] max-h-[20rem]  shadow-sm sm:col-span-1 col-span-2 overflow-auto subject-scrollbar">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <div className="text-sm font-semibold text-slate-700">
                     Explanation
@@ -643,26 +648,28 @@ export default function SubjectPage() {
                     content={selectedSubsection.subsection_content}
                     className="prose prose-sm max-w-none text-sm text-slate-700"
                   />
-                ) : hasRenderedContent(selectedSectionObject.section_content) ? (
+                ) : hasRenderedContent(
+                    selectedSectionObject.section_content,
+                  ) ? (
                   <SafeRichContent
                     content={selectedSectionObject.section_content}
                     className="prose prose-sm max-w-none text-sm text-slate-700"
                   />
                 ) : (
-                  <p className="text-sm text-slate-500">Coming soon</p>
+                  <p className="text-sm text-slate-500"></p>
                 )}
               </div>
             </>
           ) : (
             <>
-              <div className="h-[20rem] sm:h-[20rem] md:h-full rounded-2xl border border-slate-200 bg-white/80 p-3 col-span-2 shadow-sm sm:col-span-1">
+              <div className="h-[20rem] sm:h-[20rem] md:h-full rounded-2xl border border-slate-200 bg-white/80 px-2 pl-3 pr-3 pb-3 pt-[0.5rem]  col-span-2 shadow-sm sm:col-span-1">
                 <div className="mb-3 text-sm font-semibold text-slate-700">
                   Subsections
                 </div>
-                <p className="text-sm text-slate-500">Coming soon</p>
+                <p className="text-sm text-slate-500"></p>
               </div>
               {/* got the actual div explanation */}
-              <div className="sm:h-[20rem] md:h-full rounded-2xl border border-slate-200 col-span-2 sm:col-span-1 p-3 shadow-sm overflow-auto subject-scrollbar">
+              <div className="h-[10rem] rounded-2xl border border-slate-200 col-span-2 sm:col-span-1 px-2 pl-3 pr-3 pb-3 pt-[0.5rem]  shadow-sm overflow-auto subject-scrollbar">
                 <div className="mb-3 text-sm font-semibold text-slate-700">
                   Explanation
                 </div>
@@ -673,10 +680,10 @@ export default function SubjectPage() {
                       className="prose prose-sm max-w-none text-sm text-slate-700"
                     />
                   ) : (
-                    <p className="text-sm text-slate-500">Coming soon</p>
+                    <p className="text-sm text-slate-500"></p>
                   )
                 ) : (
-                  <p className="text-sm text-slate-500">Coming soon</p>
+                  <p className="text-sm text-slate-500"></p>
                 )}
               </div>
             </>

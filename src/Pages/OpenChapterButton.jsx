@@ -16,7 +16,7 @@ export function OpenChapterButton({ navigate, subject, classId }) {
         })
       }
     >
-      Open Chapters
+      Open
       <ArrowRight className="h-4 w-4" />
     </button>
   );
