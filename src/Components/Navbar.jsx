@@ -186,7 +186,7 @@ export default function Navbar({ onHomeClick }) {
             <button
               type="button"
               onClick={() => navigate("/auth")}
-              className="hidden rounded-full bg-blue-500 text-white px-6 py-2.5 text-sm font-semibold login transition hover:bg-white hover:text-blue-500 md:inline-flex"
+              className="hidden rounded-full !bg-blue-500 !px-6 !py-2.5 text-sm font-semibold !text-white login transition hover:!bg-white hover:!text-[#1486ff] md:inline-flex"
             >
               Login
             </button>
@@ -222,7 +222,7 @@ export default function Navbar({ onHomeClick }) {
                 type="button"
                 onClick={onClick}
                 disabled={disabled}
-                className="flex w-full items-center gap-3 border-y-[0.1rem] bg-white/75 py-3 text-left text-sm font-semibold text-[#102b5c] transition hover:bg-blue-500 hover:text-[#0875ef]"
+                className="flex w-full items-center gap-3 border-y-[0.1rem] bg-white/75 py-3 text-left text-sm font-semibold text-[#102b5c] transition hover:bg-white hover:text-[#0875ef]"
               >
                 <Icon className="h-5 w-5" />
                 {label}
@@ -253,7 +253,7 @@ export default function Navbar({ onHomeClick }) {
                       closeMenu();
                     }
               }
-              className="w-full rounded-2xl border-2 border-[#1486ff] bg-white px-4 py-3 text-sm font-semibold text-[#0875ef] hover:bg-blue-500 hover:text-white"
+              className="!w-full !rounded-2xl !border-2 !border-[#1486ff] !bg-white !px-4 !py-3 !text-sm !font-semibold !text-[#1486ff] hover:!bg-[#1486ff] hover:!text-white"
             >
               {isLoggedIn ? "Logout" : "Login"}
             </button>
