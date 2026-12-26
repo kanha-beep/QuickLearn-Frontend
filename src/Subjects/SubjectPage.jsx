@@ -662,14 +662,14 @@ export default function SubjectPage() {
             </>
           ) : (
             <>
-              <div className="h-[20rem] sm:h-[20rem] md:h-full rounded-2xl border border-slate-200 bg-white/80 px-2 pl-3 pr-3 pb-3 pt-[0.5rem]  col-span-2 shadow-sm sm:col-span-1">
+              <div className="h-[20rem] sm:h-[20rem] md:h-full rounded-2xl border border-slate-200 bg-white/80  lg:min-h-[40rem] lg:max-h-[40rem] px-2 pl-3 pr-3 pb-3 pt-[0.5rem]  col-span-2 shadow-sm sm:col-span-1">
                 <div className="mb-3 text-sm font-semibold text-slate-700">
                   Subsections
                 </div>
                 <p className="text-sm text-slate-500"></p>
               </div>
               {/* got the actual div explanation */}
-              <div className="h-[10rem] rounded-2xl border border-slate-200 col-span-2 sm:col-span-1 px-2 pl-3 pr-3 pb-3 pt-[0.5rem]  shadow-sm overflow-auto subject-scrollbar">
+              <div className="h-[10rem] rounded-2xl border border-slate-200 col-span-2 sm:col-span-1 px-2 pl-3 pr-3 pb-3 pt-[0.5rem]  lg:min-h-[40rem] lg:max-h-[40rem] shadow-sm overflow-auto subject-scrollbar">
                 <div className="mb-3 text-sm font-semibold text-slate-700">
                   Explanation
                 </div>
