@@ -16,11 +16,11 @@ export default function SubjectHomeCard({ subject, navigate, classId }) {
       >
         <div className="h-full flex flex-col justify-center items-center rounded-2xl border border-slate-200 bg-white p-[0.5rem] shadow-sm transition hover:-translate-y-1">
           <div className="mb-1">
-            <h2 className="line-clamp-2 text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold truncate text-slate-900">
               {(subject?.subject_name ?? "").toUpperCase()}
             </h2>
           </div>
-          <div className="mt-4">
+          <div className="mt-2">
             <OpenChapterButton
               navigate={navigate}
               subject={subject}
