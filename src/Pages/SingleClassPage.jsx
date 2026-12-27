@@ -1,17 +1,15 @@
-import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { motion } from "motion/react";
 import SubjectHomeCard from "../Subjects/SubjectHomeCard.jsx";
 import { Loading } from "../Components/Loading.jsx";
-import { useSubjects } from "../hooks.js";
+import { useSubjectsWithLoading } from "../hooks.js";
 import { ArrowLeft } from "lucide-react";
 
 export default function SingleClassPage() {
   const { classId } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [loading, setLoading] = useState(false);
-  const subjects = useSubjects(classId);
+  const { subjects, loading } = useSubjectsWithLoading(classId);
   if (loading) return <Loading loading={loading} />;
 
   const normalizedQuery = (searchParams.get("q") || "").trim().toLowerCase();

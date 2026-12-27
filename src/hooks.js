@@ -2,15 +2,18 @@ import { useEffect } from "react";
 import { useState } from 'react';
 import { resAddChapter, resAddSection, resAddSubject, resDeleteChapter, resDeleteSection, resEditSection, resGetChapters, resGetSection, resGetSingleSection, resGetSubjects, resUpdateSection } from "./Components/fetchRoutes";
 
-export const useSubjects = (classId) => {
+const useSubjectsState = (classId) => {
     const [subjects, setSubjects] = useState([]);
+    const [loading, setLoading] = useState(Boolean(classId));
     useEffect(() => {
         let isCurrent = true;
         if (!classId) {
             setSubjects([]);
+            setLoading(false);
             return () => { isCurrent = false; };
         }
 
+        setLoading(true);
         resGetSubjects(classId)
             .then((data) => {
                 if (isCurrent) setSubjects(data || []);
@@ -19,10 +22,21 @@ export const useSubjects = (classId) => {
                 if (!isCurrent) return;
                 console.log("all subjects error: ", e?.response?.data?.msg || e?.message);
                 setSubjects([]);
+            })
+            .finally(() => {
+                if (isCurrent) setLoading(false);
             });
         return () => { isCurrent = false; };
     }, [classId])
-    return subjects;
+    return { subjects, loading };
+}
+
+export const useSubjects = (classId) => {
+    return useSubjectsState(classId).subjects;
+}
+
+export const useSubjectsWithLoading = (classId) => {
+    return useSubjectsState(classId);
 }
 export const useAddSubject = () => {
     return (classId, subjectName, order) => {
