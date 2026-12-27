@@ -1,34 +1,17 @@
 import { api } from "../../api.js";
-import { getCachedRequest } from "./requestCache.js";
-
-let classes;
-let pendingClassesRequest;
+import { getCachedRequest, invalidateCachedRequest } from "./requestCache.js";
 
 // One shared request prevents the app warm-up and the home page from fetching
 // the same public data twice.
-export const getClasses = () => {
-  if (classes) return Promise.resolve(classes);
-
-  if (!pendingClassesRequest) {
-    pendingClassesRequest = api
-      .get("/api/class")
-      .then((response) => {
-        classes = response?.data?.getAllClasses || [];
-        return classes;
-      })
-      .finally(() => {
-        pendingClassesRequest = undefined;
-      });
-  }
-
-  return pendingClassesRequest;
-};
+export const getClasses = () =>
+  getCachedRequest("classes", () => api.get("/api/class")).then(
+    (response) => response?.data?.getAllClasses || [],
+  );
 
 export const prefetchClasses = () => getClasses().catch(() => undefined);
 
 export const invalidateClasses = () => {
-  classes = undefined;
-  pendingClassesRequest = undefined;
+  invalidateCachedRequest("classes");
 };
 
 export const getSubjectsForClass = async (classId) => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { motion } from "motion/react";
 import {
@@ -29,6 +29,7 @@ export default function Navbar({ onHomeClick }) {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const searchDebounceRef = useRef(null);
   const [searchValue, setSearchValue] = useState(
     () => searchParams.get("q") || "",
   );
@@ -57,6 +58,12 @@ export default function Navbar({ onHomeClick }) {
 
   useEffect(() => {
     setSearchValue(new URLSearchParams(location.search).get("q") || "");
+    return () => {
+      if (searchDebounceRef.current) {
+        clearTimeout(searchDebounceRef.current);
+        searchDebounceRef.current = null;
+      }
+    };
   }, [location.search]);
 
   const closeMenu = () => setIsMenuOpen(false);
@@ -67,10 +74,21 @@ export default function Navbar({ onHomeClick }) {
   };
   const handleSearchChange = (value) => {
     setSearchValue(value);
-    const nextParams = new URLSearchParams(location.search);
-    if (value.trim()) nextParams.set("q", value);
-    else nextParams.delete("q");
-    setSearchParams(nextParams, { replace: true });
+
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+    }
+
+    const searchPath = location.pathname;
+    searchDebounceRef.current = setTimeout(() => {
+      if (window.location.pathname !== searchPath) return;
+
+      const nextParams = new URLSearchParams(window.location.search);
+      if (value.trim()) nextParams.set("q", value);
+      else nextParams.delete("q");
+      setSearchParams(nextParams, { replace: true });
+      searchDebounceRef.current = null;
+    }, 350);
   };
   const openExternal = (url) => {
     window.open(url, "_blank", "noopener,noreferrer");
